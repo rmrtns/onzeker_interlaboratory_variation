@@ -65,7 +65,7 @@ discordance_status <-
     bias_corrections_slopes,
     bias_corrections_intercepts,
     parameters$correct_via_linreg
-  )
+)
 
 save$save_summary(
   discordance_status, 
