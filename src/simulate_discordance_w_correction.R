@@ -25,7 +25,9 @@ simulate_bias_induced_discordance <- function(data, identifier, variables, bias_
     simulated_data <- bias$simulate_bias(data, identifier, variables, bias_factors[row,], bias_intercepts[row,])
     if (correct_linreg) {
       combined_data <- left_join(constant_data, simulated_data, by = c(identifier))
-      combined_data_with_predictions <- get_predictions_w_linreg_correction(combined_data, identifier, predict_continuous, predict_ordinal, predict_categorical, reference_predictions, dots_arguments)
+      linreg_predictions <- get_predictions_w_linreg_correction(combined_data, identifier, predict_continuous, predict_ordinal, predict_categorical, reference_predictions, dots_arguments)
+      
+      combined_data_with_predictions <- linreg_predictions$predictions
     } else {
       corrected_simulated_data <- bias$simulate_bias(simulated_data, identifier, variables, bias_corrections_slopes[row,], bias_corrections_intercepts[row,])
       combined_data <- left_join(constant_data, corrected_simulated_data, by = c(identifier))
@@ -36,6 +38,13 @@ simulate_bias_induced_discordance <- function(data, identifier, variables, bias_
     simulated_and_reference_predictions <- left_join(simulated_predictions, reference_predictions, by = identifier)
     simulated_discordances_per_record <- get_discordance_measures(simulated_and_reference_predictions, identifier)
     simulated_predictions_and_discordances_per_record <- left_join(simulated_and_reference_predictions, simulated_discordances_per_record, by = c(identifier))
+    if (correct_linreg) {
+      simulated_predictions_and_discordances_per_record$intercept_correction <- linreg_predictions$intercept_correction
+      simulated_predictions_and_discordances_per_record$slope_correction <- linreg_predictions$slope_correction
+    } else {
+      simulated_predictions_and_discordances_per_record$intercept_correction <- NA
+      simulated_predictions_and_discordances_per_record$slope_correction <- NA
+    }
     list_of_simulated_predictions_and_discordances[[bias_factors[[laboratory]][row]]] <- cbind(laboratory = bias_factors[[laboratory]][row], simulated_predictions_and_discordances_per_record)
   }
   simulated_predictions_and_discordances <- bind_rows(list_of_simulated_predictions_and_discordances)
@@ -84,7 +93,9 @@ get_predictions <- function(data, identifier, predict_continuous, predict_ordina
   data %>%
     mutate(continuous_prediction = apply_or_na(predict_continuous, ., dots_arguments)) %>%
     mutate(ordinal_prediction = apply_or_na(predict_ordinal, ., dots_arguments)) %>%
-    mutate(categorical_prediction = apply_or_na(predict_categorical, ., dots_arguments))
+    mutate(categorical_prediction = apply_or_na(predict_categorical, ., dots_arguments)) %>%
+    mutate(intercept_correction = 0) %>%
+    mutate(slope_correction = 1) 
 }
 
 
@@ -97,10 +108,12 @@ get_predictions_w_linreg_correction <- function(data, identifier,
   ref_cont_preds <- reference_predictions$continuous_reference
   sim_cont_preds <- apply_or_na(predict_continuous, data, dots_arguments)
   linreg <- lm(ref_cont_preds ~ sim_cont_preds)
-  data %>%
+  pred_data <- data %>%
     mutate(continuous_prediction = predict(linreg, data.frame(sim_cont_preds))) %>%
     mutate(ordinal_prediction = apply_or_na(predict_ordinal, ., dots_arguments)) %>%
     mutate(categorical_prediction = apply_or_na(predict_categorical, ., dots_arguments))
+  list(predictions = pred_data, intercept_correction = linreg$coefficients[[1]],
+       slope_correction = linreg$coefficients[[2]])
 }
 
 
