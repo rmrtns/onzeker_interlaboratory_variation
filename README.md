@@ -4,10 +4,11 @@
 
 This repository contains the code for a simulation method to evaluate the impact of bias in laboratory tests (or other continuous variables) on the clinical performance of prediction models.
 
-The code accompanies the journal article:
-[to be filled in]
+The code accompanies the journal article: [The assessment of interlaboratory variation in the clinical performance of prediction models](https://doi.org/10.1093/jalm/jfag199).
 
-which has been published in: [to be filled in].
+which has been published in: The Journal of Applied Laboratory Medicine.
+
+Full journal article citation: Schoenmakers T, Deneer R, Boer AK, van Berkel M, van Doorn WPTM, Scharnhorst V, van Schrojenstein Lantman M, Thelen MHM, Verboeket-van de Venne WPHG, Leers MPG, Martens RJH. The Assessment of Interlaboratory Variation in the Clinical Performance of Prediction Models. J Appl Lab Med. 2026 Dec 15:jfag199. doi: 10.1093/jalm/jfag199. Epub ahead of print. PMID: 43191668.
 
 ## Repository structure:
 The structure of this repository resembles that of the RStudio Project that was used to perform the simulations described in the article. The data used in the article are only available upon reasonable request. However, using the same project structure, the code may be used to evaluate alternative models or alternative datasets or both. 
